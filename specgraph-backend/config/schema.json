@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SpecGraph Backend Configuration Schema",
+  "type": "object",
+  "required": ["server", "neo4j", "embedding", "logging", "security", "sdd"],
+  "properties": {
+    "server": {
+      "type": "object",
+      "required": ["host", "port", "api_prefix"],
+      "properties": {
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "cors_enabled": { "type": "boolean" },
+        "api_prefix": { "type": "string", "pattern": "^/.*" },
+        "debug": { "type": "boolean" }
+      }
+    },
+    "neo4j": {
+      "type": "object",
+      "required": ["uri", "username", "password", "database"],
+      "properties": {
+        "uri": { "type": "string", "pattern": "^(bolt|neo4j)://.*" },
+        "username": { "type": "string", "minLength": 1 },
+        "password": { "type": "string", "minLength": 1 },
+        "database": { "type": "string", "minLength": 1 },
+        "max_connection_pool_size": { "type": "integer", "minimum": 1 },
+        "connection_timeout": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "embedding": {
+      "type": "object",
+      "required": ["provider", "api_key", "model", "dimensions"],
+      "properties": {
+        "provider": { "type": "string", "enum": ["openrouter"] },
+        "api_key": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "dimensions": { "type": "integer", "enum": [1536, 768, 384] },
+        "batch_size": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "timeout": { "type": "integer", "minimum": 1 },
+        "cache_enabled": { "type": "boolean" },
+        "max_retries": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "retry_delay": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "required": ["level", "format"],
+      "properties": {
+        "level": { "type": "string", "enum": ["DEBUG", "INFO", "WARN", "ERROR"] },
+        "format": { "type": "string", "enum": ["json", "text"] },
+        "include_timestamp": { "type": "boolean" },
+        "include_request_id": { "type": "boolean" }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["api_key_header"],
+      "properties": {
+        "api_key_header": { "type": "string", "minLength": 1 },
+        "api_keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key_id", "key_hash", "permissions"],
+            "properties": {
+              "key_id": { "type": "string" },
+              "key_hash": { "type": "string" },
+              "permissions": {
+                "type": "array",
+                "items": { "type": "string", "enum": ["read", "write", "admin"] }
+              }
+            }
+          }
+        },
+        "enable_cors": { "type": "boolean" },
+        "cors_origins": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "sdd": {
+      "type": "object",
+      "required": ["node_types", "relationship_types", "valid_statuses"],
+      "properties": {
+        "node_types": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "relationship_types": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "valid_statuses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "id_pattern": { "type": "string" },
+        "max_content_length": { "type": "integer", "minimum": 1 },
+        "require_embedding_for_approval": { "type": "boolean" }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "api_timeout": { "type": "integer", "minimum": 1 },
+        "max_concurrent_embeddings": { "type": "integer", "minimum": 1 },
+        "context_token_budget": { "type": "integer", "minimum": 1000 },
+        "cache_ttl": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "semantic_search": { "type": "boolean" },
+        "relationship_validation": { "type": "boolean" },
+        "auto_embedding_generation": { "type": "boolean" },
+        "strict_schema_validation": { "type": "boolean" }
+      }
+    }
+  }
+}

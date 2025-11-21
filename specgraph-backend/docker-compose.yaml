@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  neo4j:
+    image: neo4j:5.16-community
+    container_name: specgraph-neo4j
+    ports:
+      - "7474:7474"  # HTTP
+      - "7687:7687"  # Bolt
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD:-specgraph123}
+      - NEO4J_PLUGINS=["apoc", "graph-data-science"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*,gds.*
+      - NEO4J_dbms_memory_heap_initial__size=512m
+      - NEO4J_dbms_memory_heap_max__size=2G
+      - NEO4J_dbms_memory_pagecache_size=512m
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - specgraph-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: specgraph-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - ENVIRONMENT=development
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-specgraph123}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - DEV_API_KEY_HASH=${DEV_API_KEY_HASH:-dev_placeholder_hash}
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./tests:/app/tests
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    command: uvicorn src.api.server:app --host 0.0.0.0 --port 3000 --reload
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - specgraph-network
+
+  # Optional: Redis for caching (Phase 1 - optional, can enable later)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: specgraph-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   networks:
+  #     - specgraph-network
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  # redis_data:
+
+networks:
+  specgraph-network:
+    driver: bridge

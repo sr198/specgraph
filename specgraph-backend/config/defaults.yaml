@@ -1,0 +1,89 @@
+# SpecGraph Backend - Default Configuration
+# Level 5: Standards - Configuration Schema (phase-1-core-infrastructure.md:524-586)
+
+# Server Configuration
+server:
+  host: 0.0.0.0
+  port: 3000
+  cors_enabled: true
+  api_prefix: /api/v1
+  debug: false
+
+# Neo4j Configuration
+neo4j:
+  uri: bolt://localhost:7687
+  username: neo4j
+  password: ${NEO4J_PASSWORD}  # From environment variable
+  database: neo4j
+  max_connection_pool_size: 50
+  connection_timeout: 30  # seconds
+
+# Embedding Configuration
+embedding:
+  provider: openrouter
+  api_key: ${OPENROUTER_API_KEY}
+  model: openai/text-embedding-3-small
+  dimensions: 1536
+  batch_size: 10
+  timeout: 30  # seconds
+  cache_enabled: false  # Enable in production
+  max_retries: 3
+  retry_delay: 1  # seconds
+
+# Logging Configuration
+logging:
+  level: INFO
+  format: json
+  include_timestamp: true
+  include_request_id: true
+
+# Security Configuration
+security:
+  api_key_header: X-API-Key
+  api_keys:
+    - key_id: dev_key_1
+      key_hash: ${DEV_API_KEY_HASH}
+      permissions: [read, write]
+  enable_cors: true
+  cors_origins:
+    - http://localhost:3000
+    - http://localhost:8080
+
+# SDD Schema Configuration
+sdd:
+  node_types:
+    - ProjectContext
+    - ArchitectureDecision
+    - DomainConcept
+    - DataContract
+    - Standard
+    - FeatureSpec
+  relationship_types:
+    - REFERENCES
+    - CONFORMS_TO
+    - USES_CONTRACT
+    - PART_OF
+    - SUPERSEDES
+    - IMPACTS
+  valid_statuses:
+    - draft
+    - approved
+    - implemented
+    - deprecated
+  id_pattern: "^[a-z0-9-]+-v\\d+$"
+  max_content_length: 50000  # characters
+  require_embedding_for_approval: true
+
+# Performance Configuration
+performance:
+  api_timeout: 30  # seconds
+  max_concurrent_embeddings: 5
+  context_token_budget: 50000
+  cache_ttl: 3600  # seconds (1 hour)
+
+# Feature Flags
+features:
+  semantic_search: true
+  relationship_validation: true
+  auto_embedding_generation: true
+  strict_schema_validation: true

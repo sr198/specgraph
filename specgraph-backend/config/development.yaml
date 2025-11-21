@@ -1,0 +1,46 @@
+# SpecGraph Backend - Development Environment Configuration
+# Overrides defaults.yaml for local development
+
+# Server Configuration
+server:
+  debug: true
+  host: 0.0.0.0
+  port: 3000
+
+# Logging Configuration
+logging:
+  level: DEBUG
+  format: json
+
+# Neo4j Configuration (using Docker Compose defaults)
+neo4j:
+  uri: bolt://neo4j:7687
+  username: neo4j
+  password: ${NEO4J_PASSWORD}
+  database: neo4j
+
+# Embedding Configuration
+embedding:
+  cache_enabled: true
+  # Lower timeout for faster feedback during development
+  timeout: 15
+
+# Performance Configuration
+performance:
+  # Smaller limits for local development
+  max_concurrent_embeddings: 2
+  cache_ttl: 1800  # 30 minutes
+
+# Security Configuration
+security:
+  cors_origins:
+    - http://localhost:3000
+    - http://localhost:8080
+    - http://localhost:5173  # Vite default port
+
+# Feature Flags
+features:
+  semantic_search: true
+  relationship_validation: true
+  auto_embedding_generation: true
+  strict_schema_validation: false  # More lenient for development
